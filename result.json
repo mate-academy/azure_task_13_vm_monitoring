@@ -1,0 +1,455 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "extensions_CustomScript_storageAccountName": {
+      "type": "SecureString"
+    },
+    "extensions_CustomScript_storageAccountKey": {
+      "type": "SecureString"
+    },
+    "extensions_CustomScript_commandToExecute": {
+      "type": "SecureString"
+    },
+    "virtualNetworks_vnet_name": {
+      "type": "String"
+    },
+    "virtualMachines_matebox_name": {
+      "type": "String"
+    },
+    "networkInterfaces_matebox_name": {
+      "type": "String"
+    },
+    "sshPublicKeys_linuxboxsshkey_name": {
+      "type": "String"
+    },
+    "dataCollectionRules_mate_dcr_name": {
+      "type": "String"
+    },
+    "publicIPAddresses_linuxboxpip_name": {
+      "type": "String"
+    },
+    "networkSecurityGroups_defaultnsg_name": {
+      "type": "String"
+    }
+  },
+  "variables": {},
+  "resources": [
+    {
+      "type": "Microsoft.Compute/sshPublicKeys",
+      "apiVersion": "2026-04-01",
+      "name": "[parameters('sshPublicKeys_linuxboxsshkey_name')]",
+      "location": "denmarkeast",
+      "properties": {
+        "publicKey": "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDBu5MNGvTnR5JOBT5RQHXuR5cg/J0jlYZ/coi0ux9ZjTSrGUMWXGORBth0YTANLljjhmQJ6mS9MIeQOO0RG7qvEK2RsZoU2NApqcN2LGiGP8fm5bsPYeGaur0T+1iF3jVMXOhBNORAj6IiodHoDJP7IIHFOGGtrHXUeo0iY6/K+L/aStrB0+dm50boD+fchsAAnXQi8T6vpfQ0t2mIwsDbdTJyrnVdq8FUq9di43kQLmrDOu8CucmWejyxNsMq149CWDa6kkXkSUVLP6Vyh+n4/Bc92h6AV0vXdXXt5l09VLKjUFTY8QqYs7K1YmBYT1elRVxaebF3qWkYB1IWhn55+7SGg8QQm+IFYR3xlYXzMT//sXb678ORan7Gfv2Wcpw47AGukjNntx/sEicEplygfmYwBh3GQ+4czu21FTAbFgg91WQy35wSFkUQfdRC5a84QxKS85Lm3DccZqPgmS4/U4esXgWYLdARnzeqZjtNp8BvTy7oXARI1GujF5wDRf8= anna\n"
+      }
+    },
+    {
+      "type": "Microsoft.Insights/dataCollectionRules",
+      "apiVersion": "2024-03-11",
+      "name": "[parameters('dataCollectionRules_mate_dcr_name')]",
+      "location": "denmarkeast",
+      "kind": "Linux",
+      "properties": {
+        "dataSources": {
+          "performanceCounters": [
+            {
+              "streams": [
+                "Microsoft-InsightsMetrics"
+              ],
+              "samplingFrequencyInSeconds": 60,
+              "counterSpecifiers": [
+                "Processor(*)\\% Processor Time",
+                "Processor(*)\\% Idle Time",
+                "Processor(*)\\% User Time",
+                "Processor(*)\\% Nice Time",
+                "Processor(*)\\% Privileged Time",
+                "Processor(*)\\% IO Wait Time",
+                "Processor(*)\\% Interrupt Time",
+                "Memory(*)\\Available MBytes Memory",
+                "Memory(*)\\% Available Memory",
+                "Memory(*)\\Used Memory MBytes",
+                "Memory(*)\\% Used Memory",
+                "Memory(*)\\Pages/sec",
+                "Memory(*)\\Page Reads/sec",
+                "Memory(*)\\Page Writes/sec",
+                "Memory(*)\\Available MBytes Swap",
+                "Memory(*)\\% Available Swap Space",
+                "Memory(*)\\Used MBytes Swap Space",
+                "Memory(*)\\% Used Swap Space",
+                "Logical Disk(*)\\% Free Inodes",
+                "Logical Disk(*)\\% Used Inodes",
+                "Logical Disk(*)\\Free Megabytes",
+                "Logical Disk(*)\\% Free Space",
+                "Logical Disk(*)\\% Used Space",
+                "Logical Disk(*)\\Logical Disk Bytes/sec",
+                "Logical Disk(*)\\Disk Read Bytes/sec",
+                "Logical Disk(*)\\Disk Write Bytes/sec",
+                "Logical Disk(*)\\Disk Transfers/sec",
+                "Logical Disk(*)\\Disk Reads/sec",
+                "Logical Disk(*)\\Disk Writes/sec",
+                "Network(*)\\Total Bytes Transmitted",
+                "Network(*)\\Total Bytes Received",
+                "Network(*)\\Total Bytes",
+                "Network(*)\\Total Packets Transmitted",
+                "Network(*)\\Total Packets Received",
+                "Network(*)\\Total Rx Errors",
+                "Network(*)\\Total Tx Errors",
+                "Network(*)\\Total Collisions"
+              ],
+              "name": "perfCounterDataSource60"
+            }
+          ]
+        },
+        "destinations": {
+          "azureMonitorMetrics": {
+            "name": "azureMonitorMetrics-default"
+          }
+        },
+        "dataFlows": [
+          {
+            "streams": [
+              "Microsoft-InsightsMetrics"
+            ],
+            "destinations": [
+              "azureMonitorMetrics-default"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "apiVersion": "2026-03-01",
+      "name": "[parameters('networkSecurityGroups_defaultnsg_name')]",
+      "location": "denmarkeast",
+      "properties": {
+        "flushConnection": false,
+        "securityRules": [
+          {
+            "name": "SSH",
+            "id": "[resourceId('Microsoft.Network/networkSecurityGroups/securityRules', parameters('networkSecurityGroups_defaultnsg_name'), 'SSH')]",
+            "properties": {
+              "sourcePortRange": "*",
+              "destinationPortRange": "22",
+              "sourceAddressPrefix": "*",
+              "destinationAddressPrefix": "*",
+              "priority": 1001,
+              "protocol": "Tcp",
+              "access": "Allow",
+              "direction": "Inbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          },
+          {
+            "name": "HTTP",
+            "id": "[resourceId('Microsoft.Network/networkSecurityGroups/securityRules', parameters('networkSecurityGroups_defaultnsg_name'), 'HTTP')]",
+            "properties": {
+              "sourcePortRange": "*",
+              "destinationPortRange": "8080",
+              "sourceAddressPrefix": "*",
+              "destinationAddressPrefix": "*",
+              "priority": 1002,
+              "protocol": "Tcp",
+              "access": "Allow",
+              "direction": "Inbound",
+              "sourcePortRanges": [],
+              "destinationPortRanges": [],
+              "sourceAddressPrefixes": [],
+              "destinationAddressPrefixes": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Network/publicIPAddresses",
+      "apiVersion": "2026-03-01",
+      "name": "[parameters('publicIPAddresses_linuxboxpip_name')]",
+      "location": "denmarkeast",
+      "sku": {
+        "name": "Standard",
+        "tier": "Regional"
+      },
+      "properties": {
+        "ipAddress": "9.205.253.69",
+        "publicIPAddressVersion": "IPv4",
+        "publicIPAllocationMethod": "Static",
+        "idleTimeoutInMinutes": 4,
+        "dnsSettings": {
+          "domainNameLabel": "matetask2008674453",
+          "fqdn": "matetask2008674453.denmarkeast.cloudapp.azure.com"
+        },
+        "ipTags": [],
+        "ddosSettings": {
+          "protectionMode": "VirtualNetworkInherited"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Network/virtualNetworks",
+      "apiVersion": "2026-03-01",
+      "name": "[parameters('virtualNetworks_vnet_name')]",
+      "location": "denmarkeast",
+      "properties": {
+        "addressSpace": {
+          "addressPrefixes": [
+            "10.0.0.0/16"
+          ]
+        },
+        "privateEndpointVNetPolicies": "Disabled",
+        "subnets": [
+          {
+            "name": "default",
+            "id": "[resourceId('Microsoft.Network/virtualNetworks/subnets', parameters('virtualNetworks_vnet_name'), 'default')]",
+            "properties": {
+              "addressPrefix": "10.0.0.0/24",
+              "serviceEndpoints": [],
+              "delegations": [],
+              "privateEndpointNetworkPolicies": "Disabled",
+              "privateLinkServiceNetworkPolicies": "Enabled",
+              "defaultOutboundAccess": false
+            }
+          }
+        ],
+        "virtualNetworkPeerings": [],
+        "enableDdosProtection": false
+      }
+    },
+    {
+      "type": "Microsoft.Compute/virtualMachines",
+      "apiVersion": "2026-04-01",
+      "name": "[parameters('virtualMachines_matebox_name')]",
+      "location": "denmarkeast",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/networkInterfaces', parameters('networkInterfaces_matebox_name'))]"
+      ],
+      "identity": {
+        "type": "SystemAssigned"
+      },
+      "properties": {
+        "hardwareProfile": {
+          "vmSize": "Standard_B1s"
+        },
+        "storageProfile": {
+          "imageReference": {
+            "publisher": "Canonical",
+            "offer": "0001-com-ubuntu-server-jammy",
+            "sku": "22_04-lts-gen2",
+            "version": "latest"
+          },
+          "osDisk": {
+            "osType": "Linux",
+            "name": "[concat(parameters('virtualMachines_matebox_name'), '_disk1_88135e0feff14844bd89860514d20b9a')]",
+            "createOption": "FromImage",
+            "caching": "ReadWrite",
+            "managedDisk": {
+              "storageAccountType": "Premium_LRS",
+              "id": "[resourceId('Microsoft.Compute/disks', concat(parameters('virtualMachines_matebox_name'), '_disk1_88135e0feff14844bd89860514d20b9a'))]"
+            },
+            "deleteOption": "Detach",
+            "diskSizeGB": 30
+          },
+          "dataDisks": [],
+          "diskControllerType": "SCSI",
+          "alignRegionalDisksToVMZone": false
+        },
+        "osProfile": {
+          "computerName": "[parameters('virtualMachines_matebox_name')]",
+          "linuxConfiguration": {
+            "disablePasswordAuthentication": true,
+            "ssh": {
+              "publicKeys": [
+                {
+                  "path": "/home/anna/.ssh/authorized_keys",
+                  "keyData": "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDBu5MNGvTnR5JOBT5RQHXuR5cg/J0jlYZ/coi0ux9ZjTSrGUMWXGORBth0YTANLljjhmQJ6mS9MIeQOO0RG7qvEK2RsZoU2NApqcN2LGiGP8fm5bsPYeGaur0T+1iF3jVMXOhBNORAj6IiodHoDJP7IIHFOGGtrHXUeo0iY6/K+L/aStrB0+dm50boD+fchsAAnXQi8T6vpfQ0t2mIwsDbdTJyrnVdq8FUq9di43kQLmrDOu8CucmWejyxNsMq149CWDa6kkXkSUVLP6Vyh+n4/Bc92h6AV0vXdXXt5l09VLKjUFTY8QqYs7K1YmBYT1elRVxaebF3qWkYB1IWhn55+7SGg8QQm+IFYR3xlYXzMT//sXb678ORan7Gfv2Wcpw47AGukjNntx/sEicEplygfmYwBh3GQ+4czu21FTAbFgg91WQy35wSFkUQfdRC5a84QxKS85Lm3DccZqPgmS4/U4esXgWYLdARnzeqZjtNp8BvTy7oXARI1GujF5wDRf8= anna\n"
+                }
+              ]
+            },
+            "provisionVMAgent": true,
+            "patchSettings": {
+              "patchMode": "ImageDefault",
+              "assessmentMode": "ImageDefault"
+            },
+            "enableVMAgentPlatformUpdates": true
+          },
+          "secrets": [],
+          "allowExtensionOperations": true,
+          "requireGuestProvisionSignal": true,
+          "adminUsername": "anna"
+        },
+        "securityProfile": {
+          "securityType": "Standard"
+        },
+        "networkProfile": {
+          "networkInterfaces": [
+            {
+              "id": "[resourceId('Microsoft.Network/networkInterfaces', parameters('networkInterfaces_matebox_name'))]"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Compute/virtualMachines/extensions",
+      "apiVersion": "2026-04-01",
+      "name": "[concat(parameters('virtualMachines_matebox_name'), '/CustomScript')]",
+      "location": "denmarkeast",
+      "dependsOn": [
+        "[resourceId('Microsoft.Compute/virtualMachines', parameters('virtualMachines_matebox_name'))]"
+      ],
+      "properties": {
+        "autoUpgradeMinorVersion": true,
+        "publisher": "Microsoft.Azure.Extensions",
+        "type": "CustomScript",
+        "typeHandlerVersion": "2.1",
+        "settings": {
+          "fileUris": [
+            "https://raw.githubusercontent.com/annababoi/azure_task_13_vm_monitoring/main/install-app.sh"
+          ]
+        },
+        "protectedSettings": {
+          "storageAccountName": "[parameters('extensions_CustomScript_storageAccountName')]",
+          "storageAccountKey": "[parameters('extensions_CustomScript_storageAccountKey')]",
+          "commandToExecute": "[parameters('extensions_CustomScript_commandToExecute')]"
+        }
+      }
+    },
+    {
+  "type": "Microsoft.Compute/virtualMachines/extensions",
+  "apiVersion": "2026-04-01",
+  "name": "[concat(parameters('virtualMachines_matebox_name'), '/AzureMonitorLinuxAgent')]",
+  "location": "denmarkeast",
+  "dependsOn": [
+    "[resourceId('Microsoft.Compute/virtualMachines', parameters('virtualMachines_matebox_name'))]"
+  ],
+  "properties": {
+    "autoUpgradeMinorVersion": true,
+    "enableAutomaticUpgrade": true,
+    "publisher": "Microsoft.Azure.Monitor",
+    "type": "AzureMonitorLinuxAgent",
+    "typeHandlerVersion": "1.0"
+  }
+},
+    {
+  "type": "Microsoft.Insights/dataCollectionRuleAssociations",
+  "apiVersion": "2024-03-11",
+  "name": "mate-dcr-association",
+  "scope": "[format('Microsoft.Compute/virtualMachines/{0}', parameters('virtualMachines_matebox_name'))]",
+  "dependsOn": [
+    "[resourceId('Microsoft.Compute/virtualMachines', parameters('virtualMachines_matebox_name'))]",
+    "[resourceId('Microsoft.Insights/dataCollectionRules', parameters('dataCollectionRules_mate_dcr_name'))]"
+  ],
+  "properties": {
+    "dataCollectionRuleId": "[resourceId('Microsoft.Insights/dataCollectionRules', parameters('dataCollectionRules_mate_dcr_name'))]"
+  }
+},
+    {
+      "type": "Microsoft.Network/networkSecurityGroups/securityRules",
+      "apiVersion": "2026-03-01",
+      "name": "[concat(parameters('networkSecurityGroups_defaultnsg_name'), '/HTTP')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/networkSecurityGroups', parameters('networkSecurityGroups_defaultnsg_name'))]"
+      ],
+      "properties": {
+        "sourcePortRange": "*",
+        "destinationPortRange": "8080",
+        "sourceAddressPrefix": "*",
+        "destinationAddressPrefix": "*",
+        "priority": 1002,
+        "protocol": "Tcp",
+        "access": "Allow",
+        "direction": "Inbound",
+        "sourcePortRanges": [],
+        "destinationPortRanges": [],
+        "sourceAddressPrefixes": [],
+        "destinationAddressPrefixes": []
+      }
+    },
+    {
+      "type": "Microsoft.Network/networkSecurityGroups/securityRules",
+      "apiVersion": "2026-03-01",
+      "name": "[concat(parameters('networkSecurityGroups_defaultnsg_name'), '/SSH')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/networkSecurityGroups', parameters('networkSecurityGroups_defaultnsg_name'))]"
+      ],
+      "properties": {
+        "sourcePortRange": "*",
+        "destinationPortRange": "22",
+        "sourceAddressPrefix": "*",
+        "destinationAddressPrefix": "*",
+        "priority": 1001,
+        "protocol": "Tcp",
+        "access": "Allow",
+        "direction": "Inbound",
+        "sourcePortRanges": [],
+        "destinationPortRanges": [],
+        "sourceAddressPrefixes": [],
+        "destinationAddressPrefixes": []
+      }
+    },
+    {
+      "type": "Microsoft.Network/virtualNetworks/subnets",
+      "apiVersion": "2026-03-01",
+      "name": "[concat(parameters('virtualNetworks_vnet_name'), '/default')]",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/virtualNetworks', parameters('virtualNetworks_vnet_name'))]"
+      ],
+      "properties": {
+        "addressPrefix": "10.0.0.0/24",
+        "serviceEndpoints": [],
+        "delegations": [],
+        "privateEndpointNetworkPolicies": "Disabled",
+        "privateLinkServiceNetworkPolicies": "Enabled",
+        "defaultOutboundAccess": false
+      }
+    },
+    {
+      "type": "Microsoft.Network/networkInterfaces",
+      "apiVersion": "2026-03-01",
+      "name": "[parameters('networkInterfaces_matebox_name')]",
+      "location": "denmarkeast",
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/publicIPAddresses', parameters('publicIPAddresses_linuxboxpip_name'))]",
+        "[resourceId('Microsoft.Network/virtualNetworks/subnets', parameters('virtualNetworks_vnet_name'), 'default')]",
+        "[resourceId('Microsoft.Network/networkSecurityGroups', parameters('networkSecurityGroups_defaultnsg_name'))]"
+      ],
+      "kind": "Regular",
+      "properties": {
+        "ipConfigurations": [
+          {
+            "name": "[parameters('networkInterfaces_matebox_name')]",
+            "id": "[concat(resourceId('Microsoft.Network/networkInterfaces', parameters('networkInterfaces_matebox_name')), concat('/ipConfigurations/', parameters('networkInterfaces_matebox_name')))]",
+            "properties": {
+              "privateIPAddress": "10.0.0.4",
+              "privateIPAllocationMethod": "Dynamic",
+              "publicIPAddress": {
+                "id": "[resourceId('Microsoft.Network/publicIPAddresses', parameters('publicIPAddresses_linuxboxpip_name'))]"
+              },
+              "subnet": {
+                "id": "[resourceId('Microsoft.Network/virtualNetworks/subnets', parameters('virtualNetworks_vnet_name'), 'default')]"
+              },
+              "primary": true,
+              "privateIPAddressVersion": "IPv4"
+            }
+          }
+        ],
+        "dnsSettings": {
+          "dnsServers": []
+        },
+        "enableAcceleratedNetworking": false,
+        "enableIPForwarding": false,
+        "disableTcpStateTracking": false,
+        "networkSecurityGroup": {
+          "id": "[resourceId('Microsoft.Network/networkSecurityGroups', parameters('networkSecurityGroups_defaultnsg_name'))]"
+        },
+        "nicType": "Standard",
+        "auxiliaryMode": "None",
+        "auxiliarySku": "None"
+      }
+    }
+  ]
+}

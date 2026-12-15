@@ -6,7 +6,8 @@ echo "Preparing the system for a check..."
 # the Azure Monitor Agend log /var/opt/microsoft/azuremonitoragent/log/mdsd.info
 ln -s  /var/opt/microsoft /app/todolist/static/files
 
-lsblk -o NAME,HCTL,SIZE,MOUNTPOINT > /data/app/todolist/static/files/task3.log
+#lsblk -o NAME,HCTL,SIZE,MOUNTPOINT > /data/app/todolist/static/files/task3.log
+ln -sfn /var/opt/microsoft /app/todolist/static/files
 
 pip install -r requirements.txt
 python3 manage.py migrate
