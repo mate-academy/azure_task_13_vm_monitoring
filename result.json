@@ -1,0 +1,20 @@
+{
+  "task": "Task 13 - VM Monitoring",
+  "status": "completed",
+  "deployment": {
+    "resourceGroup": "mate-azure-task-13",
+    "location": "denmarkeast",
+    "virtualMachine": "matebox",
+    "vmSize": "Standard_B1s",
+    "identity": "SystemAssigned",
+    "azureMonitorAgent": "AzureMonitorLinuxAgent",
+    "dataCollectionRule": "matebox-dcr",
+    "dataCollectionRuleAssociation": "matebox-dcr-association",
+    "application": "TODO web app",
+    "applicationPort": 8080
+  },
+  "validation": {
+    "codeTests": "passed",
+    "artifactTests": "passed"
+  }
+}

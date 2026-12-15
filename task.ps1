@@ -44,9 +44,8 @@ New-AzVm `
 -VirtualNetworkName $virtualNetworkName `
 -SecurityGroupName $networkSecurityGroupName `
 -Credential $vmCredential `
--SshKeyName $sshKeyName -PublicIpAddressName $publicIpAddressName
+-SshKeyName $sshKeyName -PublicIpAddressName $publicIpAddressName -SystemAssignedIdentity
 
-Update-AzVM -ResourceGroupName $resourceGroupName -VM (Get-AzVM -ResourceGroupName $resourceGroupName -Name $vmName) -IdentityType SystemAssigned
 Write-Host "Installing the TODO web app..."
 $Params = @{
     ResourceGroupName  = $resourceGroupName
@@ -72,6 +71,7 @@ Set-AzVMExtension `
      `
     -Location $location
  
+
 
 
 
